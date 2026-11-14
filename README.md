@@ -4,13 +4,13 @@ A small shared quote diary for **SY & HS**. 그날의 우리, 그때의 말.
 
 [Open the diary](https://danielmoon2001.github.io/diary/)
 
-An airy off-white palette, soft olive accents, and a small Spanish signature. The title and writing box sit side by side on desktop, with a compact stacked layout on mobile. Built with plain HTML, CSS, and JavaScript; hosted on GitHub Pages with Google Sheets storage through SheetDB.
+An airy off-white palette, terracotta and golden accents, and a small Spanish signature. The title and writing box sit side by side on desktop, with a compact stacked layout on mobile. Built with plain HTML, CSS, and JavaScript; hosted on GitHub Pages with Google Sheets storage through SheetDB.
 
 ## Features
 
-- Write as SY or HS; existing `Me` / `Her` entries display under the new names.
+- Write as HS (default) or SY; existing `Me` / `Her` entries display under the new names.
 - Search memories and filter by author.
-- Recover your draft and selected author on the same browser/device.
+- Recover your draft and its author on the same browser/device. Fresh visits without a draft default to HS.
 - Cycle through five writing prompts on each visit and after a successful save.
 - Clear loading, empty, saving, and error states; drafts survive failed saves.
 - Responsive layout, keyboard controls, screen-reader status messages, and reduced-motion support.
@@ -64,3 +64,5 @@ The current app has no sign-in. Its endpoint is public browser configuration; au
 ## Development and deployment
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and [deployment notes](docs/deployment.md) for publishing. Keep changes small and preserve existing sheet rows. New features can be added incrementally without introducing a framework.
+
+Long entries have an expandable preview. Imported historical entries retain their original wording and sort by their date, not by import order.

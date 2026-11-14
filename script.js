@@ -59,7 +59,7 @@ function persistDraft() {
 try {
   const draft = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
   if (draft && typeof draft.text === 'string') textInput.value = draft.text;
-  if (draft && ['SY', 'HS'].includes(draft.author)) form.elements.author.value = draft.author;
+  if (textInput.value.trim() && draft && ['HS', 'SY'].includes(draft.author)) form.elements.author.value = draft.author;
   if (textInput.value) draftStatus.textContent = '임시저장됨';
 } catch { /* Storage may be unavailable or contain an older invalid draft. */ }
 updateWritingState();
@@ -78,7 +78,7 @@ function renderEntries() {
     list.append(empty);
   }
   const fragment = document.createDocumentFragment();
-  visible.forEach(item => {
+  visible.forEach((item, index) => {
     const card = document.createElement('article');
     card.className = 'entry-card';
     const avatar = document.createElement('span');
@@ -95,13 +95,30 @@ function renderEntries() {
     date.textContent = formatDate(item.date);
     const body = document.createElement('p');
     body.className = 'entry-body';
+    body.id = `entry-body-${index}`;
     body.textContent = item.entry;
     meta.append(name, date);
     content.append(meta, body);
+    if (item.entry.length > 320 || item.entry.split('\n').length > 7) {
+      body.classList.add('is-collapsed');
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'entry-toggle';
+      toggle.textContent = '더 보기';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-controls', body.id);
+      toggle.addEventListener('click', () => {
+        const collapsed = body.classList.toggle('is-collapsed');
+        toggle.textContent = collapsed ? '더 보기' : '접기';
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+      });
+      content.append(toggle);
+    }
     card.append(avatar, content);
     fragment.append(card);
   });
   list.append(fragment);
+  list.scrollTop = 0;
 }
 
 async function loadEntries() {

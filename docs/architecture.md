@@ -12,11 +12,11 @@ The existing SheetDB endpoint connects to a sheet with these columns:
 
 | Column | New rows | Compatibility |
 | --- | --- | --- |
-| `date` | ISO 8601 UTC timestamp | Existing locale-formatted strings are shown unchanged. |
+| `date` | ISO 8601 UTC timestamp | Imported records may use YYYY-MM-DD; original date values remain stored unchanged. |
 | `author` | `SY` or `HS` | `Me` maps to `SY`; `Her` maps to `HS` on read only. |
 | `entry` | Plain text, up to 3,000 characters in this client | Existing non-empty text is preserved. |
 
-`GET` expects an array of rows. Rows display in reverse sheet order, preserving the original behavior without parsing ambiguous historic dates. New ISO timestamps display in Asia/Seoul.
+`GET` expects an array of rows. Rows display newest first by date. ISO timestamps and imported date-only values are supported; known English legacy dates use Asia/Seoul. Unknown formats sort last, retaining reverse sheet order. Date badges show a compact calendar date.
 
 `POST` sends `{ "data": [{ "date": "...", "author": "SY", "entry": "..." }] }`, following the [SheetDB create contract](https://docs.sheetdb.io/sheetdb-api/create). The UI clears the draft only after a successful HTTP response with `created: 1`. A confirmed row is added locally without an immediate second API read. Refresh retrieves the full current sheet.
 
@@ -26,7 +26,7 @@ Reads time out after 15 seconds and writes after 20 seconds. A timed-out write m
 
 `script.js` owns the loaded rows, active filter, search input, and loading/saving flags. Search and filtering run locally and make no API requests. Failed refreshes preserve previously loaded entries. The form disables during submission to prevent overlapping saves.
 
-The versioned local-storage key `entre-nosotros:draft:v1` contains `{ author, text }`. Both fields survive reloads. The text is cleared after a confirmed save, while the author preference remains. Storage failures do not prevent writing or reading entries. Drafts are local to the browser origin, so localhost drafts and GitHub Pages drafts are separate.
+The versioned local-storage key `entre-nosotros:draft:v1` contains `{ author, text }`. Both fields survive reloads. The text is cleared after a confirmed save. HS is the default on a fresh visit; a nonempty draft restores its own author. Storage failures do not prevent writing or reading entries. Drafts are local to the browser origin, so localhost drafts and GitHub Pages drafts are separate.
 
 ## Design
 
@@ -41,3 +41,7 @@ CSS custom properties define the paper, ink, accent, and border colors. The inte
 - Keep API/schema logic in `lib/entries.js`, presentation in the stylesheet/HTML, and browser behavior in `script.js`.
 
 Client limits and author options are convenience rules, not server enforcement. The existing public access model is unchanged by this redesign.
+
+## Historical imports
+
+Keep source exports, review manifests, and sheet backups in ignored local artifacts, never in the public repository. Import reviewed records through SheetDB with mode=RAW to retain literal text. Group continued messages by date and author using blank-line separators; preserve numbering, spelling, punctuation, and existing date headings. Verify read-back text against the staged records and skip exact duplicates. Long bodies use a five-line preview with a keyboard-accessible expand/collapse button; the underlying text is not shortened.

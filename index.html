@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#fcfcf8" />
+  <meta name="theme-color" content="#fffdf8" />
   <meta name="description" content="SY와 HS의 작은 어록집." />
   <title>entre nosotros — SY & HS</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -23,8 +23,8 @@
             <h2 id="compose-title">오늘의 한마디</h2>
             <fieldset class="author-picker">
               <legend class="sr-only">기록하는 사람</legend>
-              <label><input type="radio" name="author" value="SY" checked /><span>SY</span></label>
-              <label><input type="radio" name="author" value="HS" /><span>HS</span></label>
+              <label><input type="radio" name="author" value="HS" checked /><span>HS</span></label>
+              <label><input type="radio" name="author" value="SY" /><span>SY</span></label>
             </fieldset>
           </div>
             <label class="sr-only" for="entry-text">남기고 싶은 말</label>
@@ -42,8 +42,8 @@
         <div class="archive-tools">
           <div class="filters" role="group" aria-label="기록한 사람으로 필터">
             <button type="button" data-filter="all" aria-pressed="true">전체</button>
-            <button type="button" data-filter="SY" aria-pressed="false">SY</button>
             <button type="button" data-filter="HS" aria-pressed="false">HS</button>
+            <button type="button" data-filter="SY" aria-pressed="false">SY</button>
           </div>
           <label class="search"><span aria-hidden="true">⌕</span><span class="sr-only">기록 검색</span><input type="search" id="search-input" placeholder="기록 검색" autocomplete="off" /></label>
         </div>
@@ -52,7 +52,7 @@
         <div id="entries-list" role="region" aria-label="저장된 기록" tabindex="0" aria-busy="true"></div>
       </section>
     </main>
-    <footer><a href="https://github.com/danielmoon2001/diary" aria-label="제작 SY — GitHub 프로젝트">제작 <span>SY</span> <span aria-hidden="true">↗</span></a></footer>
+    <footer><a href="https://github.com/danielmoon2001/diary" aria-label="제작: Moon Quixote — GitHub 프로젝트">제작: <span>Moon Quixote</span> <span aria-hidden="true">↗</span></a></footer>
   </div>
   <noscript><p class="noscript">기록을 읽고 남기려면 JavaScript를 켜 주세요.</p></noscript>
   <script type="module" src="script.js"></script>
