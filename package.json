@@ -1,0 +1,13 @@
+{
+  "name": "entre-nosotros",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small shared quote diary for SY and HS.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "check": "node --check script.js && node --check lib/entries.js && node --check config.js && node --test"
+  }
+}

@@ -1,82 +1,172 @@
-const API_URL = 'https://sheetdb.io/api/v1/i0myfuy34ap17';
+import { API_URL, MAX_ENTRY_LENGTH, STORAGE_KEY } from './config.js';
+import { getEntries, postEntry, filterEntries, formatDate } from './lib/entries.js';
 
-const form = document.getElementById('diary-form');
-const authorInput = document.getElementById('author');
-const textInput = document.getElementById('entry-text');
-const submitBtn = document.getElementById('submit-btn');
-const entriesList = document.getElementById('entries-list');
+const form = document.querySelector('#diary-form');
+const textInput = document.querySelector('#entry-text');
+const submitBtn = document.querySelector('#submit-btn');
+const submitLabel = document.querySelector('#submit-label');
+const list = document.querySelector('#entries-list');
+const search = document.querySelector('#search-input');
+const refresh = document.querySelector('#refresh-btn');
+const loadStatus = document.querySelector('#load-status');
+const saveStatus = document.querySelector('#save-status');
+const draftStatus = document.querySelector('#draft-status');
+const count = document.querySelector('#character-count');
+let entries = [];
+let activeFilter = 'all';
+let saving = false;
+let loading = false;
+let hasLoaded = false;
+let readVersion = 0;
+textInput.maxLength = MAX_ENTRY_LENGTH;
 
-// 1. Fetch and display all past entries
-async function loadEntries() {
+function selectedAuthor() { return form.elements.author.value; }
+function feedback(element, message, tone = '') {
+  element.textContent = message;
+  element.dataset.tone = tone;
+  element.hidden = !message;
+}
+
+function updateWritingState() {
+  count.textContent = `${textInput.value.length.toLocaleString()} / ${MAX_ENTRY_LENGTH.toLocaleString()}`;
+  submitBtn.disabled = saving || !textInput.value.trim() || textInput.value.length > MAX_ENTRY_LENGTH;
+}
+
+function persistDraft() {
   try {
-    const response = await fetch(API_URL);
-    const data = await response.json();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ author: selectedAuthor(), text: textInput.value }));
+    draftStatus.textContent = textInput.value ? '이 기기에 임시저장했어요.' : '짧은 한마디도 좋아요.';
+  } catch {
+    draftStatus.textContent = '이 기기에서는 임시저장을 사용할 수 없어요.';
+  }
+  updateWritingState();
+}
 
-    entriesList.innerHTML = '';
+try {
+  const draft = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if (draft && typeof draft.text === 'string') textInput.value = draft.text;
+  if (draft && ['SY', 'HS'].includes(draft.author)) form.elements.author.value = draft.author;
+  if (textInput.value) draftStatus.textContent = '쓰던 이야기를 이어서 남겨요.';
+} catch { /* Storage may be unavailable or contain an older invalid draft. */ }
+updateWritingState();
 
-    if (data.length === 0) {
-      entriesList.innerHTML = '<p class="status">No entries yet. Write the first one!</p>';
-      return;
-    }
+function renderEntries() {
+  list.replaceChildren();
+  document.querySelector('#entry-count').textContent = String(entries.length).padStart(2, '0');
+  const visible = filterEntries(entries, activeFilter, search.value);
+  document.querySelector('#results-status').textContent = `${visible.length}개의 기록`;
+  if (!visible.length && hasLoaded) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    const title = document.createElement('span');
+    title.lang = 'es';
+    title.textContent = entries.length ? 'Un momento…' : 'Nuestra primera página.';
+    const message = document.createElement('p');
+    message.textContent = entries.length ? '찾는 기록이 없어요. 다른 말로 찾아볼까요?' : '우리의 첫 번째 한마디를 남겨 주세요.';
+    empty.append(title, message);
+    list.append(empty);
+  }
+  const fragment = document.createDocumentFragment();
+  visible.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'entry-card';
+    const avatar = document.createElement('span');
+    avatar.className = 'entry-avatar';
+    avatar.dataset.author = item.author;
+    avatar.textContent = item.author;
+    avatar.setAttribute('aria-hidden', 'true');
+    const content = document.createElement('div');
+    const meta = document.createElement('div');
+    meta.className = 'entry-meta';
+    const name = document.createElement('strong');
+    name.textContent = item.author;
+    const date = document.createElement('span');
+    date.textContent = formatDate(item.date);
+    const body = document.createElement('p');
+    body.className = 'entry-body';
+    body.textContent = item.entry;
+    meta.append(name, date);
+    content.append(meta, body);
+    card.append(avatar, content);
+    fragment.append(card);
+  });
+  list.append(fragment);
+}
 
-    // Reverse so the newest entry appears at the top
-    data.reverse().forEach((item) => {
-      const card = document.createElement('div');
-      card.className = 'entry-card';
-
-      const meta = document.createElement('div');
-      meta.className = 'entry-meta';
-      meta.textContent = `${item.author} • ${item.date}`;
-
-      const body = document.createElement('p');
-      body.className = 'entry-body';
-      body.textContent = item.entry;
-
-      card.appendChild(meta);
-      card.appendChild(body);
-      entriesList.appendChild(card);
-    });
+async function loadEntries() {
+  if (loading || saving) return;
+  loading = true;
+  const version = ++readVersion;
+  refresh.disabled = true;
+  list.setAttribute('aria-busy', 'true');
+  feedback(loadStatus, '우리의 기록을 불러오는 중…');
+  try {
+    const loaded = await getEntries(API_URL);
+    // A read started before a successful save must not replace that newer state.
+    if (version !== readVersion) return;
+    entries = loaded;
+    hasLoaded = true;
+    renderEntries();
+    feedback(loadStatus, '');
   } catch (error) {
-    console.error('Error loading entries:', error);
-    entriesList.innerHTML = '<p class="status">Failed to load entries. Check your API URL.</p>';
+    if (version !== readVersion) return;
+    console.error('Could not load entries:', error);
+    feedback(loadStatus, hasLoaded ? '새 기록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.' : '기록을 불러오지 못했어요. 연결을 확인하고 새로고침해 주세요.', 'error');
+  } finally {
+    loading = false;
+    refresh.disabled = saving;
+    list.setAttribute('aria-busy', 'false');
   }
 }
 
-// 2. Save a new entry to Google Sheets
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const author = authorInput.value;
-  const entry = textInput.value.trim();
-  if (!entry) return;
-
-  const date = new Date().toLocaleString([], {
-    dateStyle: 'medium',
-    timeStyle: 'short'
+textInput.addEventListener('input', () => { persistDraft(); feedback(saveStatus, ''); });
+form.addEventListener('change', persistDraft);
+search.addEventListener('input', renderEntries);
+document.querySelectorAll('[data-filter]').forEach(button => {
+  button.addEventListener('click', () => {
+    activeFilter = button.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    renderEntries();
   });
+});
+refresh.addEventListener('click', loadEntries);
 
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Saving...';
-
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const entry = textInput.value.trim();
+  if (saving || !entry || entry.length > MAX_ENTRY_LENGTH) return;
+  const record = { date: new Date().toISOString(), author: selectedAuthor(), entry };
+  saving = true;
+  textInput.disabled = true;
+  form.querySelector('fieldset').disabled = true;
+  refresh.disabled = true;
+  updateWritingState();
+  submitLabel.textContent = '기록 중…';
+  feedback(saveStatus, '');
   try {
-    await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        data: { date, author, entry }
-      })
-    });
-
-    textInput.value = ''; // Clear the text box
-    await loadEntries();  // Refresh the list
+    await postEntry(API_URL, record);
+    ++readVersion;
+    textInput.value = '';
+    persistDraft();
+    entries.unshift(record);
+    hasLoaded = true;
+    activeFilter = 'all';
+    search.value = '';
+    document.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.filter === 'all')));
+    renderEntries();
+    feedback(loadStatus, '');
+    feedback(saveStatus, 'Guardado. 우리의 한마디가 쌓였어요.', 'success');
   } catch (error) {
-    console.error('Error saving entry:', error);
-    alert('Could not save entry. Check the console for details.');
+    console.error('Could not confirm entry save:', error);
+    feedback(saveStatus, '저장을 확인하지 못했어요. 글은 그대로 두었어요. 새로고침으로 기록을 확인한 뒤 다시 시도해 주세요.', 'error');
   } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Post Entry';
+    saving = false;
+    textInput.disabled = false;
+    form.querySelector('fieldset').disabled = false;
+    refresh.disabled = loading;
+    submitLabel.textContent = '기록하기';
+    updateWritingState();
   }
 });
 
-// Load entries as soon as the page opens
 loadEntries();
