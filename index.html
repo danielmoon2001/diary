@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Diary</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Our Diary</h1>
+
+    <form id="diary-form">
+      <div class="row">
+        <label for="author">Who's writing?</label>
+        <!-- Change "Me" and "Her" to your actual names -->
+        <select id="author" required>
+          <option value="Me">Me</option>
+          <option value="Her">Her</option>
+        </select>
+      </div>
+
+      <textarea
+        id="entry-text"
+        rows="4"
+        placeholder="Write something about today..."
+        required
+      ></textarea>
+
+      <button type="submit" id="submit-btn">Post Entry</button>
+    </form>
+
+    <hr />
+
+    <section id="entries-list">
+      <p class="status">Loading entries...</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
