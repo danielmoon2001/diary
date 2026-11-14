@@ -1,4 +1,4 @@
-import { API_URL, MAX_ENTRY_LENGTH, STORAGE_KEY } from './config.js';
+import { API_URL, MAX_ENTRY_LENGTH, STORAGE_KEY, WRITING_PROMPTS } from './config.js';
 import { getEntries, postEntry, filterEntries, formatDate } from './lib/entries.js';
 
 const form = document.querySelector('#diary-form');
@@ -20,6 +20,20 @@ let hasLoaded = false;
 let readVersion = 0;
 textInput.maxLength = MAX_ENTRY_LENGTH;
 
+// Change between visits and confirmed saves, never while someone is writing.
+function nextWritingPrompt() {
+  let index = Math.floor(Math.random() * WRITING_PROMPTS.length);
+  try {
+    const previous = localStorage.getItem('entre-nosotros:prompt:v1');
+    if (previous !== null && Number.isInteger(Number(previous))) {
+      index = (Number(previous) + 1) % WRITING_PROMPTS.length;
+    }
+    localStorage.setItem('entre-nosotros:prompt:v1', String(index));
+  } catch { /* Random selection still works when storage is unavailable. */ }
+  textInput.placeholder = WRITING_PROMPTS[index] || WRITING_PROMPTS[0];
+}
+nextWritingPrompt();
+
 function selectedAuthor() { return form.elements.author.value; }
 function feedback(element, message, tone = '') {
   element.textContent = message;
@@ -35,7 +49,7 @@ function updateWritingState() {
 function persistDraft() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ author: selectedAuthor(), text: textInput.value }));
-    draftStatus.textContent = textInput.value ? '이 기기에 임시저장했어요.' : '짧은 한마디도 좋아요.';
+    draftStatus.textContent = textInput.value ? '임시저장됨' : '';
   } catch {
     draftStatus.textContent = '이 기기에서는 임시저장을 사용할 수 없어요.';
   }
@@ -46,7 +60,7 @@ try {
   const draft = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
   if (draft && typeof draft.text === 'string') textInput.value = draft.text;
   if (draft && ['SY', 'HS'].includes(draft.author)) form.elements.author.value = draft.author;
-  if (textInput.value) draftStatus.textContent = '쓰던 이야기를 이어서 남겨요.';
+  if (textInput.value) draftStatus.textContent = '임시저장됨';
 } catch { /* Storage may be unavailable or contain an older invalid draft. */ }
 updateWritingState();
 
@@ -58,12 +72,9 @@ function renderEntries() {
   if (!visible.length && hasLoaded) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    const title = document.createElement('span');
-    title.lang = 'es';
-    title.textContent = entries.length ? 'Un momento…' : 'Nuestra primera página.';
     const message = document.createElement('p');
-    message.textContent = entries.length ? '찾는 기록이 없어요. 다른 말로 찾아볼까요?' : '우리의 첫 번째 한마디를 남겨 주세요.';
-    empty.append(title, message);
+    message.textContent = entries.length ? '검색 결과가 없어요.' : '첫 한마디를 남겨 주세요.';
+    empty.append(message);
     list.append(empty);
   }
   const fragment = document.createDocumentFragment();
@@ -99,7 +110,7 @@ async function loadEntries() {
   const version = ++readVersion;
   refresh.disabled = true;
   list.setAttribute('aria-busy', 'true');
-  feedback(loadStatus, '우리의 기록을 불러오는 중…');
+  feedback(loadStatus, '불러오는 중…');
   try {
     const loaded = await getEntries(API_URL);
     // A read started before a successful save must not replace that newer state.
@@ -147,6 +158,7 @@ form.addEventListener('submit', async event => {
     await postEntry(API_URL, record);
     ++readVersion;
     textInput.value = '';
+    nextWritingPrompt();
     persistDraft();
     entries.unshift(record);
     hasLoaded = true;
@@ -155,7 +167,7 @@ form.addEventListener('submit', async event => {
     document.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.filter === 'all')));
     renderEntries();
     feedback(loadStatus, '');
-    feedback(saveStatus, 'Guardado. 우리의 한마디가 쌓였어요.', 'success');
+    feedback(saveStatus, '저장했어요.', 'success');
   } catch (error) {
     console.error('Could not confirm entry save:', error);
     feedback(saveStatus, '저장을 확인하지 못했어요. 글은 그대로 두었어요. 새로고침으로 기록을 확인한 뒤 다시 시도해 주세요.', 'error');

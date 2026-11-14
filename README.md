@@ -4,13 +4,14 @@ A small shared quote diary for **SY & HS**. 그날의 우리, 그때의 말.
 
 [Open the diary](https://danielmoon2001.github.io/diary/)
 
-Warm ivory, cherry-red typography, a little Spanish, and space for the things worth remembering. Built with plain HTML, CSS, and JavaScript; hosted on GitHub Pages with Google Sheets storage through SheetDB.
+An airy off-white palette, soft olive accents, and a small Spanish signature. The title and writing box sit side by side on desktop, with a compact stacked layout on mobile. Built with plain HTML, CSS, and JavaScript; hosted on GitHub Pages with Google Sheets storage through SheetDB.
 
 ## Features
 
 - Write as SY or HS; existing `Me` / `Her` entries display under the new names.
 - Search memories and filter by author.
 - Recover your draft and selected author on the same browser/device.
+- Cycle through five writing prompts on each visit and after a successful save.
 - Clear loading, empty, saving, and error states; drafts survive failed saves.
 - Responsive layout, keyboard controls, screen-reader status messages, and reduced-motion support.
 - No runtime dependencies, installation step, or build process.

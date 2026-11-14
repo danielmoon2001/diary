@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f6f3eb" />
-  <meta name="description" content="SY와 HS, 우리가 나눈 말을 모으는 작은 어록집." />
+  <meta name="theme-color" content="#fcfcf8" />
+  <meta name="description" content="SY와 HS의 작은 어록집." />
   <title>entre nosotros — SY & HS</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
@@ -12,52 +12,47 @@
 <body>
   <a class="skip-link" href="#entry-text">기록하러 가기</a>
   <div class="page-shell">
-    <header class="masthead">
-      <a class="wordmark" href="./" aria-label="SY와 HS 홈">sy <span>&</span> hs<span class="wordmark-dot">●</span></a>
-      <span class="masthead-note">우리 둘의 어록집</span>
-    </header>
     <main>
-      <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">A LITTLE DIARY OF US · SY & HS</p>
-        <h1 id="page-title" lang="es">entre<br /><span>nosotros</span><sup aria-hidden="true">✳</sup></h1>
-        <div class="intro-bottom">
-          <p>그날의 우리, 그때의 말.<br /><span>잊기 아까운 순간들을 여기에.</span></p>
-          <span class="translation" lang="es">entre nosotros <span lang="ko">우리 사이에</span></span>
-        </div>
-      </section>
-      <section class="composer" aria-labelledby="compose-title">
-        <div class="section-heading"><h2 id="compose-title">오늘의 한마디</h2><span class="tiny-note" lang="es">¿Qué dijimos hoy?</span></div>
-        <form id="diary-form">
-          <fieldset class="author-picker">
-            <legend>기록하는 사람</legend>
-            <label><input type="radio" name="author" value="SY" checked /><span>SY</span></label>
-            <label><input type="radio" name="author" value="HS" /><span>HS</span></label>
-          </fieldset>
-          <label class="sr-only" for="entry-text">남기고 싶은 말</label>
-          <textarea id="entry-text" rows="3" maxlength="3000" placeholder="오늘 무슨 말에 같이 웃었더라…" required aria-describedby="draft-status character-count"></textarea>
-          <div class="compose-bottom">
-            <div class="writing-notes"><span id="draft-status">짧은 한마디도 좋아요.</span><span id="character-count">0 / 3,000</span></div>
-            <button class="save-button" type="submit" id="submit-btn"><span id="submit-label">기록하기</span><span aria-hidden="true">↗</span></button>
+      <div class="writing-layout">
+        <section class="intro" aria-labelledby="page-title">
+          <h1 id="page-title" lang="es" aria-label="entre nosotros">entre<br /><span>nosotros</span><sup aria-hidden="true">✳</sup></h1>
+        </section>
+        <section class="composer" aria-labelledby="compose-title">
+          <form id="diary-form">
+          <div class="section-heading">
+            <h2 id="compose-title">오늘의 한마디</h2>
+            <fieldset class="author-picker">
+              <legend class="sr-only">기록하는 사람</legend>
+              <label><input type="radio" name="author" value="SY" checked /><span>SY</span></label>
+              <label><input type="radio" name="author" value="HS" /><span>HS</span></label>
+            </fieldset>
           </div>
-        </form>
-        <p id="save-status" class="feedback" role="status" aria-live="polite" hidden></p>
-      </section>
+            <label class="sr-only" for="entry-text">남기고 싶은 말</label>
+            <textarea id="entry-text" rows="3" maxlength="3000" placeholder="오늘 무슨 말에 같이 웃었더라…" required aria-describedby="draft-status character-count"></textarea>
+            <div class="compose-bottom">
+              <div class="writing-notes"><span id="draft-status"></span><span id="character-count">0 / 3,000</span></div>
+              <button class="save-button" type="submit" id="submit-btn"><span id="submit-label">기록하기</span><span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+          <p id="save-status" class="feedback" role="status" aria-live="polite" hidden></p>
+        </section>
+      </div>
       <section class="archive" aria-labelledby="archive-title">
-        <div class="section-heading archive-heading"><div><p class="eyebrow" lang="es">RECUERDOS</p><h2 id="archive-title">차곡차곡, 우리 <span id="entry-count">00</span></h2></div><button type="button" class="text-button" id="refresh-btn" aria-label="기록 새로고침">새로고침 <span aria-hidden="true">↻</span></button></div>
+        <div class="section-heading archive-heading"><h2 id="archive-title">기록 <span id="entry-count">00</span></h2><button type="button" class="text-button" id="refresh-btn" aria-label="기록 새로고침">새로고침 <span aria-hidden="true">↻</span></button></div>
         <div class="archive-tools">
           <div class="filters" role="group" aria-label="기록한 사람으로 필터">
             <button type="button" data-filter="all" aria-pressed="true">전체</button>
             <button type="button" data-filter="SY" aria-pressed="false">SY</button>
             <button type="button" data-filter="HS" aria-pressed="false">HS</button>
           </div>
-          <label class="search"><span aria-hidden="true">⌕</span><span class="sr-only">기록 검색</span><input type="search" id="search-input" placeholder="그때 그 말 찾기" autocomplete="off" /></label>
+          <label class="search"><span aria-hidden="true">⌕</span><span class="sr-only">기록 검색</span><input type="search" id="search-input" placeholder="기록 검색" autocomplete="off" /></label>
         </div>
-        <p id="load-status" class="feedback" role="status" aria-live="polite">우리의 기록을 불러오는 중…</p>
+        <p id="load-status" class="feedback" role="status" aria-live="polite">불러오는 중…</p>
         <p id="results-status" class="sr-only" role="status"></p>
-        <div id="entries-list" aria-busy="true"></div>
+        <div id="entries-list" role="region" aria-label="저장된 기록" tabindex="0" aria-busy="true"></div>
       </section>
     </main>
-    <footer><span>SY & HS <span class="footer-star" aria-hidden="true">✳</span> 우리의 말들이 머무는 곳</span><span lang="es">con cariño, siempre.</span></footer>
+    <footer><a href="https://github.com/danielmoon2001/diary" aria-label="제작 SY — GitHub 프로젝트">제작 <span>SY</span> <span aria-hidden="true">↗</span></a></footer>
   </div>
   <noscript><p class="noscript">기록을 읽고 남기려면 JavaScript를 켜 주세요.</p></noscript>
   <script type="module" src="script.js"></script>
