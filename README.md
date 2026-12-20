@@ -2,6 +2,8 @@
 
 A small shared quote diary for **SY & HS**. 그날의 우리, 그때의 말.
 
+**Returning after a laptop reset or starting with a new AI? Read [HANDOFF.md](HANDOFF.md) first.** Keep fresh Google Sheets exports in `artifacts/sheet-backups/` and include that ignored folder in your private full-project backup.
+
 [Open the diary](https://danielmoon2001.github.io/diary/)
 
 An airy off-white palette, terracotta and golden accents, and a small Spanish signature. The title and writing box sit side by side on desktop, with a compact stacked layout on mobile. Built with plain HTML, CSS, and JavaScript; hosted on GitHub Pages with Google Sheets storage through SheetDB.
