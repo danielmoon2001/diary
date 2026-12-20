@@ -55,7 +55,9 @@ The preview connects to the **production sheet**. Posting from localhost writes 
 ## Sheet backup and recovery
 
 - Export the latest Google Sheet as `.xlsx` into `artifacts/sheet-backups/`, using a dated filename such as `diary-sheet-2026-12-20.xlsx`. An additional CSV export is optional.
-- At handoff creation, no fresh December export had been supplied or verified. Check the actual backup files and their contents; do not assume the example filename exists.
+- Verified on **2026-12-20 at 11:04 Asia/Seoul**: `artifacts/sheet-backups/diary-sheet-2026-12-20.xlsx` contains **52 entries**, matching all 52 live SheetDB rows in order. Authors and entry text match exactly, including whitespace and line breaks. Excel stores `Sheet1!A2` as a date value displayed as `Nov 14, 2026, 2:18 PM`; this is the same timestamp as the live string, not a missing or changed entry.
+- All 34 November snapshot rows remain present unchanged. The export also includes **18 newer entries (14 HS, 4 SY)**. The user confirmed HS had added entries through the website; preserve these and any subsequent additions.
+- The private directory also contains `live-sheet-2026-12-20.json` (read-only API snapshot) and `backup-verification-2026-12-20.json` (comparison results). The supplied workbook and live sheet were not modified. These are dated snapshots; check the live sheet again before any future recovery, and export again if entries have been added since this backup.
 - Include this directory when uploading the whole project ZIP to a private Drive or external drive. Git ignores it, but a full-folder ZIP should include it.
 - Verify the uploaded archive by downloading and extracting it before resetting the laptop.
 - The live Google Sheet normally remains intact after a laptop reset. A downloaded export is a recovery snapshot, not the application's active data source.
