@@ -16,7 +16,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check script.js
-      - run: node --check lib/entries.js
-      - run: node --check config.js
-      - run: node --test
+      - run: npm run check

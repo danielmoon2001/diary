@@ -62,7 +62,7 @@ The preview connects to the **production sheet**. Posting from localhost writes 
 - Verify the uploaded archive by downloading and extracting it before resetting the laptop.
 - The live Google Sheet normally remains intact after a laptop reset. A downloaded export is a recovery snapshot, not the application's active data source.
 - Before any restoration, compare the live sheet with the backup. Never overwrite newer entries or re-import existing rows simply because the laptop was reset.
-- Preserve sheet headers `date`, `author`, and `entry`. Replacing the Google Sheet can require reconnecting SheetDB; restoring local source files alone does not require changing the endpoint.
+- Preserve quote headers `date`, `author`, `entry`, and `id`. Replacing the Google Sheet can require reconnecting SheetDB; restoring local source files alone does not require changing the endpoint.
 - Keep private exports, full chat text, and credentials out of GitHub. `.gitignore` already excludes all of `artifacts/`.
 
 ## Historical import already completed
@@ -86,11 +86,11 @@ Other `artifacts/*import*.mjs` scripts are one-off migration tools. Do not execu
 - Minimal text, modern and understated; avoid an overtly romantic feel.
 - Light off-white background with restrained terracotta/orange/yellow accents. Avoid a rosy or olive/green theme.
 - Large `entre nosotros` title with a subtle Spanish touch; avoid extra decorative captions.
-- Writing box beside the title on desktop; compact layout on mobile.
+- Desktop places the title above the writing box on the left and the date-based photo and quote timeline on the right. Keep the compact mobile layout.
 - Keep breathing room between the writing area and the archive.
 - **HS first and the default author.** An existing nonempty draft restores its own author.
 - Footer credit: **제작: Moon Quixote**.
-- Five writing prompts alternate between visits and after successful saves, not during typing.
+- 24 writing prompts rotate between visits and after successful saves, never during typing.
 - Search, author filters, local draft recovery, and expandable long entries are already implemented.
 - Preserve original diary wording, even when adjusting layout or grouping.
 
@@ -100,15 +100,16 @@ Other `artifacts/*import*.mjs` scripts are one-off migration tools. Do not execu
 - `style.css`: layout, colors, responsive rules, and collapsed entry previews.
 - `script.js`: browser state, drafts, form submission, search/filtering, and expansion controls.
 - `lib/entries.js`: API requests, author aliases, date formatting, and chronological sorting.
+- `lib/photos.js` and `lib/photo-dialogs.js`: Cloudinary images grouped by Seoul date, independent of individual quotes. The `photos` tab stores references. Private backups should include both tabs and the image files. Local saves use production services. Only uploading, editing or deleting photos requires the shared password. Preserve the encrypted configuration in `lib/photo-config.js`, the private password backup and all signed URL fragments. See `docs/architecture.md` before changing photo storage.
 - `config.js`: endpoint, character limit, storage key, and placeholder phrases.
 - `scripts/serve.mjs`: local server with an explicit public-file allowlist; update it if adding assets.
 - `tests/entries.test.js`: offline behavior tests, including historical date sorting.
 
-The sheet schema has no stable entry IDs. Add an ID strategy before implementing reliable edit/delete or deduplication. Imported dates may be `YYYY-MM-DD`; newer posts use ISO timestamps; legacy English date strings are also handled. Keep those formats readable.
+Sheet1 column D now holds stable quote IDs. All 52 existing rows received IDs on 2026-12-31. Before deploying, check for any subsequent posts from the previous app with blank IDs. Preserve existing IDs. See `lib/records.js` and `lib/record-editor.js` for editing and deleting one record at a time. Imported dates may be `YYYY-MM-DD`; newer posts use ISO timestamps; legacy English date strings are also handled. Keep those formats readable.
 
 The app currently has no sign-in. Author selection is not authentication. Existing posting code requires both HTTP success and `created: 1` before clearing the draft. Preserve that behavior.
 
-Six automated tests passed at the last application release. GitHub Actions validates changes; Pages deployment is separate. Check both when publishing.
+Run `node --run check` before publishing. GitHub Actions validates changes. Check the separate Pages deployment as well.
 
 ## Conversation continuity
 

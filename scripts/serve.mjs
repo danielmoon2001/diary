@@ -5,7 +5,9 @@ import { resolve, extname, sep } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
-const allowed = new Set(['index.html', 'style.css', 'script.js', 'config.js', 'lib/entries.js', 'assets/favicon.svg']);
+const allowed = new Set(['index.html', 'style.css', 'script.js', 'config.js', 'lib/entries.js',
+  'lib/compress.js', 'lib/photo-access.js', 'lib/photo-config.js',
+  'lib/photos.js', 'lib/photo-dialogs.js', 'lib/records.js', 'lib/record-editor.js', 'assets/favicon.svg']);
 const port = Number(process.env.PORT || 4173);
 
 createServer(async (request, response) => {

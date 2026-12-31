@@ -45,7 +45,7 @@ test('loading rejects HTTP errors and malformed API payloads', async () => {
 });
 
 test('save keeps the existing SheetDB schema and requires confirmation', async () => {
-  const entry = { date: '2026-11-14T00:00:00Z', author: 'HS', entry: '안녕' };
+  const entry = { id: 'test-id', date: '2026-11-14T00:00:00Z', author: 'HS', entry: '안녕' };
   await postEntry('/test', entry, async (url, options) => {
     assert.equal(options.method, 'POST');
     assert.deepEqual(JSON.parse(options.body), { data: [entry] });

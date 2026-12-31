@@ -1,5 +1,8 @@
 import { API_URL, MAX_ENTRY_LENGTH, STORAGE_KEY, WRITING_PROMPTS } from './config.js';
-import { getEntries, postEntry, filterEntries, formatDate } from './lib/entries.js';
+import { getEntries, postEntry, normalizeEntries, dayKey, formatDate } from './lib/entries.js';
+import { getPhotos, normalizePhotos, photoSrc, timeline, validDay } from './lib/photos.js';
+import { openViewer, photoEditor } from './lib/photo-dialogs.js';
+import { recordEditor } from './lib/record-editor.js';
 
 const form = document.querySelector('#diary-form');
 const textInput = document.querySelector('#entry-text');
@@ -64,60 +67,128 @@ try {
 } catch { /* Storage may be unavailable or contain an older invalid draft. */ }
 updateWritingState();
 
-function renderEntries() {
-  list.replaceChildren();
-  document.querySelector('#entry-count').textContent = String(entries.length).padStart(2, '0');
-  const visible = filterEntries(entries, activeFilter, search.value);
-  document.querySelector('#results-status').textContent = `${visible.length}개의 기록`;
-  if (!visible.length && hasLoaded) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-state';
-    const message = document.createElement('p');
-    message.textContent = entries.length ? '검색 결과가 없어요.' : '첫 한마디를 남겨 주세요.';
-    empty.append(message);
-    list.append(empty);
+function entryCard(item, index) {
+  const card = document.createElement('article');
+  card.className = 'entry-card';
+  const avatar = document.createElement('span');
+  avatar.className = 'entry-avatar';
+  avatar.dataset.author = item.author;
+  avatar.textContent = item.author;
+  const content = document.createElement('div');
+  const body = document.createElement('p');
+  body.className = 'entry-body';
+  body.id = `entry-body-${index}`;
+  body.textContent = item.entry;
+  content.append(body);
+  if (item.entry.length > 320 || item.entry.split('\n').length > 7) {
+    body.classList.add('is-collapsed');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'entry-toggle';
+    toggle.textContent = '더 보기';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', body.id);
+    toggle.addEventListener('click', () => {
+      const collapsed = body.classList.toggle('is-collapsed');
+      toggle.textContent = collapsed ? '더 보기' : '접기';
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+    });
+    content.append(toggle);
   }
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.className = 'text-button edit-entry';
+  edit.setAttribute('aria-label', formatDate(item.date) + ' ' + item.author + ' 기록 수정 및 삭제');
+  edit.title = '기록 수정 및 삭제';
+  edit.textContent = '•••';
+  edit.onclick = () => editRecord(item, false);
+  card.append(avatar, content, edit);
+  return card;
+}
+
+function resetFilters() {
+  activeFilter = 'all';
+  search.value = '';
+  document.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.filter === 'all')));
+}
+
+const photoStatus = document.querySelector('#photo-status');
+let photos = [];
+let photoVersion = 0;
+const editRecord = recordEditor((original, next, photo) => {
+  const key = photo ? 'public_id' : 'id';
+  const records = photo ? photos : entries;
+  const updated = records.flatMap(row => row[key] === original[key] ? (next ? [next] : []) : [row]);
+  if (photo) {
+    ++photoVersion;
+    photos = updated;
+    feedback(photoStatus, '');
+  } else {
+    ++readVersion;
+    entries = normalizeEntries(updated.reverse());
+    feedback(loadStatus, '');
+  }
+  const position = list.scrollTop;
+  renderEntries();
+  list.scrollTop = position;
+  if (next && dayKey(original.date) !== dayKey(next.date)) {
+    list.querySelector(`[data-day="${dayKey(next.date)}"]`)?.scrollIntoView({ block: 'nearest' });
+  }
+  document.querySelector('#results-status').textContent = next ? '변경했어요.' : '삭제했어요.';
+});
+const addPhotos = photoEditor(rows => {
+  ++photoVersion;
+  photos = normalizePhotos([...photos, ...rows]);
+  feedback(photoStatus, '');
+  resetFilters();
+  renderEntries();
+  const target = list.querySelector(`[data-day="${rows[0].date}"]`);
+  target?.scrollIntoView({ block: 'nearest' });
+  target?.querySelector('.thumbnail')?.focus({ preventScroll: true });
+});
+document.querySelector('#add-photo').onclick = () => addPhotos(dayKey(new Date().toISOString()), selectedAuthor());
+
+function renderEntries() {
+  document.querySelector('#entry-count').textContent = String(entries.length).padStart(2, '0');
+  const days = timeline(entries, photos, activeFilter, search.value);
+  const quoteCount = days.reduce((n, day) => n + day.entries.length, 0);
+  const photoCount = days.reduce((n, day) => n + day.photos.length, 0);
+  document.querySelector('#results-status').textContent = `기록 ${quoteCount}개, 사진 ${photoCount}장`;
   const fragment = document.createDocumentFragment();
-  visible.forEach((item, index) => {
-    const card = document.createElement('article');
-    card.className = 'entry-card';
-    const avatar = document.createElement('span');
-    avatar.className = 'entry-avatar';
-    avatar.dataset.author = item.author;
-    avatar.textContent = item.author;
-    avatar.setAttribute('aria-hidden', 'true');
-    const content = document.createElement('div');
-    const meta = document.createElement('div');
-    meta.className = 'entry-meta';
-    const name = document.createElement('strong');
-    name.textContent = item.author;
-    const date = document.createElement('span');
-    date.textContent = formatDate(item.date);
-    const body = document.createElement('p');
-    body.className = 'entry-body';
-    body.id = `entry-body-${index}`;
-    body.textContent = item.entry;
-    meta.append(name, date);
-    content.append(meta, body);
-    if (item.entry.length > 320 || item.entry.split('\n').length > 7) {
-      body.classList.add('is-collapsed');
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'entry-toggle';
-      toggle.textContent = '더 보기';
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-controls', body.id);
-      toggle.addEventListener('click', () => {
-        const collapsed = body.classList.toggle('is-collapsed');
-        toggle.textContent = collapsed ? '더 보기' : '접기';
-        toggle.setAttribute('aria-expanded', String(!collapsed));
-      });
-      content.append(toggle);
-    }
-    card.append(avatar, content);
-    fragment.append(card);
-  });
-  list.append(fragment);
+  if (!days.length && hasLoaded) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-state';
+    empty.textContent = entries.length || photos.length ? '검색 결과가 없어요.' : '첫 한마디를 남겨 주세요.';
+    fragment.append(empty);
+  }
+  let index = 0;
+  for (const day of days) {
+    const section = document.querySelector('#day-template').content.firstElementChild.cloneNode(true);
+    section.dataset.day = day.key;
+    const label = formatDate(day.key);
+    section.querySelector('h3').textContent = label;
+    const button = section.querySelector('.day-add');
+    button.hidden = !validDay(day.key);
+    button.title = label + ' 사진 추가';
+    button.setAttribute('aria-label', button.title);
+    button.onclick = () => addPhotos(day.key, selectedAuthor());
+    const strip = section.querySelector('.filmstrip');
+    day.photos.forEach((photo, i) => {
+      const thumb = document.createElement('button');
+      thumb.className = 'thumbnail';
+      thumb.type = 'button';
+      const image = new Image();
+      image.loading = 'lazy';
+      image.alt = `${label} ${photo.author} 사진 ${i + 1} 크게 보기`;
+      image.src = photoSrc(photo);
+      thumb.append(image);
+      thumb.onclick = () => openViewer(day.photos, i, (row, close) => editRecord(row, true, close));
+      strip.append(thumb);
+    });
+    for (const entry of day.entries) section.append(entryCard(entry, index++));
+    fragment.append(section);
+  }
+  list.replaceChildren(fragment);
   list.scrollTop = 0;
 }
 
@@ -125,26 +196,31 @@ async function loadEntries() {
   if (loading || saving) return;
   loading = true;
   const version = ++readVersion;
+  const snapshot = ++photoVersion;
   refresh.disabled = true;
   list.setAttribute('aria-busy', 'true');
   feedback(loadStatus, '불러오는 중…');
-  try {
-    const loaded = await getEntries(API_URL);
-    // A read started before a successful save must not replace that newer state.
+  feedback(photoStatus, '');
+  const quotes = getEntries(API_URL).then(loaded => {
     if (version !== readVersion) return;
     entries = loaded;
     hasLoaded = true;
     renderEntries();
     feedback(loadStatus, '');
-  } catch (error) {
-    if (version !== readVersion) return;
-    console.error('Could not load entries:', error);
-    feedback(loadStatus, hasLoaded ? '새 기록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.' : '기록을 불러오지 못했어요. 연결을 확인하고 새로고침해 주세요.', 'error');
-  } finally {
-    loading = false;
-    refresh.disabled = saving;
-    list.setAttribute('aria-busy', 'false');
-  }
+  }).catch(() => {
+    if (version === readVersion) feedback(loadStatus, '기록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.', 'error');
+  });
+  const pictures = getPhotos().then(loaded => {
+    if (snapshot !== photoVersion) return;
+    photos = loaded;
+    if (photos.length || list.querySelector('.thumbnail')) renderEntries();
+  }).catch(() => {
+    if (snapshot === photoVersion) feedback(photoStatus, '사진을 불러오지 못했어요. 잠시 후 새로고침해 주세요.', 'error');
+  });
+  await Promise.all([quotes, pictures]);
+  loading = false;
+  refresh.disabled = saving;
+  list.setAttribute('aria-busy', 'false');
 }
 
 textInput.addEventListener('input', () => { persistDraft(); feedback(saveStatus, ''); });
@@ -163,7 +239,7 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   const entry = textInput.value.trim();
   if (saving || !entry || entry.length > MAX_ENTRY_LENGTH) return;
-  const record = { date: new Date().toISOString(), author: selectedAuthor(), entry };
+  const record = { id: crypto.randomUUID(), date: new Date().toISOString(), author: selectedAuthor(), entry };
   saving = true;
   textInput.disabled = true;
   form.querySelector('fieldset').disabled = true;
@@ -179,9 +255,7 @@ form.addEventListener('submit', async event => {
     persistDraft();
     entries.unshift(record);
     hasLoaded = true;
-    activeFilter = 'all';
-    search.value = '';
-    document.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.filter === 'all')));
+    resetFilters();
     renderEntries();
     feedback(loadStatus, '');
     feedback(saveStatus, '저장했어요.', 'success');

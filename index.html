@@ -10,12 +10,17 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M3.5 6.5H7l1.8-3h6.4l1.8 3h3.5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  </svg>
   <a class="skip-link" href="#entry-text">기록하러 가기</a>
   <div class="page-shell">
     <main>
       <div class="writing-layout">
         <section class="intro" aria-labelledby="page-title">
-          <h1 id="page-title" lang="es" aria-label="entre nosotros">entre<br /><span>nosotros</span><sup aria-hidden="true">✳</sup></h1>
+          <h1 id="page-title" lang="es" aria-label="entre nosotros">
+            <span>entre</span> <em>nosotros</em>
+          </h1>
         </section>
         <section class="composer" aria-labelledby="compose-title">
           <form id="diary-form">
@@ -38,22 +43,116 @@
         </section>
       </div>
       <section class="archive" aria-labelledby="archive-title">
-        <div class="section-heading archive-heading"><h2 id="archive-title">기록 <span id="entry-count">00</span></h2><button type="button" class="text-button" id="refresh-btn" aria-label="기록 새로고침">새로고침 <span aria-hidden="true">↻</span></button></div>
+        <div class="section-heading archive-heading">
+          <h2 id="archive-title">기록 <span id="entry-count">00</span></h2>
+          <div class="archive-actions">
+            <button type="button" class="text-button" id="refresh-btn" aria-label="기록 새로고침" title="새로고침">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-.8 6M20 4v6h-6"/></svg>
+            </button>
+            <button type="button" class="text-button" id="add-photo"><svg aria-hidden="true"><use href="#camera"/></svg>사진 추가</button>
+          </div>
+        </div>
         <div class="archive-tools">
           <div class="filters" role="group" aria-label="기록한 사람으로 필터">
             <button type="button" data-filter="all" aria-pressed="true">전체</button>
             <button type="button" data-filter="HS" aria-pressed="false">HS</button>
             <button type="button" data-filter="SY" aria-pressed="false">SY</button>
           </div>
-          <label class="search"><span aria-hidden="true">⌕</span><span class="sr-only">기록 검색</span><input type="search" id="search-input" placeholder="기록 검색" autocomplete="off" /></label>
+          <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span class="sr-only">기록 검색</span><input type="search" id="search-input" placeholder="기록 검색" autocomplete="off" /></label>
         </div>
         <p id="load-status" class="feedback" role="status" aria-live="polite">불러오는 중…</p>
+        <p id="photo-status" class="feedback" role="status" hidden></p>
         <p id="results-status" class="sr-only" role="status"></p>
         <div id="entries-list" role="region" aria-label="저장된 기록" tabindex="0" aria-busy="true"></div>
       </section>
     </main>
     <footer><a href="https://github.com/danielmoon2001/diary" aria-label="제작: Moon Quixote — GitHub 프로젝트">제작: <span>Moon Quixote</span> <span aria-hidden="true">↗</span></a></footer>
   </div>
+  <template id="day-template">
+    <section class="day">
+      <div class="section-heading">
+        <h3></h3>
+        <button type="button" class="text-button day-add"><svg aria-hidden="true"><use href="#camera"/></svg></button>
+      </div>
+      <div class="filmstrip"></div>
+    </section>
+  </template>
+  <dialog id="photo-editor" aria-labelledby="photo-title">
+    <form id="photo-form">
+      <div class="section-heading">
+        <h2 id="photo-title">사진 추가</h2>
+        <button type="button" class="text-button close" aria-label="닫기">×</button>
+      </div>
+      <div class="section-heading">
+        <input type="date" name="date" required aria-label="사진 날짜" />
+        <fieldset class="author-picker">
+          <legend class="sr-only">사진을 올리는 사람</legend>
+          <label><input type="radio" name="author" value="HS" checked /><span>HS</span></label>
+          <label><input type="radio" name="author" value="SY" /><span>SY</span></label>
+        </fieldset>
+      </div>
+      <div id="selection"></div>
+      <input id="photo-files" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden />
+      <button type="button" id="choose-files"><svg aria-hidden="true"><use href="#camera"/></svg>사진 선택</button>
+      <label class="photo-password" for="photo-password">비밀번호
+        <input type="password" id="photo-password" required autocomplete="off" autocapitalize="none" spellcheck="false" />
+      </label>
+      <p id="upload-status" class="feedback" role="status" hidden></p>
+      <div class="compose-bottom">
+        <span id="selection-count" role="status"></span>
+        <button class="save-button" type="submit" disabled>사진 저장</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="viewer" aria-label="사진 크게 보기">
+    <div class="section-heading">
+      <span id="viewer-caption" aria-live="polite"></span>
+      <button type="button" id="edit-photo" class="text-button" aria-label="사진 수정 및 삭제">편집</button>
+      <button type="button" class="text-button close" aria-label="닫기" autofocus>×</button>
+    </div>
+    <div class="stage"><img alt="" /><p hidden>사진을 불러오지 못했어요.</p></div>
+    <div class="viewer-nav">
+      <button type="button" class="text-button" aria-label="이전 사진">←</button>
+      <span></span>
+      <button type="button" class="text-button" aria-label="다음 사진">→</button>
+    </div>
+  </dialog>
+  <dialog id="record-editor" aria-labelledby="edit-title">
+    <form id="edit-form">
+      <div class="section-heading">
+        <h2 id="edit-title">기록 수정</h2>
+        <button type="button" class="text-button close" aria-label="닫기">×</button>
+      </div>
+      <div id="edit-fields">
+        <div class="section-heading">
+          <input type="date" name="date" aria-label="날짜" required />
+          <fieldset class="author-picker">
+            <legend class="sr-only">작성자</legend>
+            <label><input type="radio" name="author" value="HS" /><span>HS</span></label>
+            <label><input type="radio" name="author" value="SY" /><span>SY</span></label>
+          </fieldset>
+        </div>
+        <textarea name="entry" aria-label="기록 내용" rows="6" maxlength="3000"></textarea>
+        <div id="edit-picture">
+          <img alt="선택한 사진" />
+          <input type="file" hidden accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" />
+          <button type="button" class="text-button">사진 교체</button>
+        </div>
+      </div>
+      <div id="delete-check" hidden>
+        <p></p>
+        <div id="delete-preview"></div>
+      </div>
+      <label class="photo-password">비밀번호
+        <input type="password" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      </label>
+      <p class="feedback" id="edit-status" role="status" hidden></p>
+      <div class="compose-bottom">
+        <button type="button" id="edit-delete" class="text-button">삭제</button>
+        <button type="submit" class="save-button">변경 저장</button>
+      </div>
+    </form>
+  </dialog>
   <noscript><p class="noscript">기록을 읽고 남기려면 JavaScript를 켜 주세요.</p></noscript>
   <script type="module" src="script.js"></script>
 </body>

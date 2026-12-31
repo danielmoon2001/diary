@@ -8,6 +8,6 @@
   "scripts": {
     "start": "node scripts/serve.mjs",
     "test": "node --test",
-    "check": "node --check script.js && node --check lib/entries.js && node --check config.js && node --test"
+    "check": "node --check script.js && node --check lib/entries.js && node --check lib/compress.js && node --check lib/photo-access.js && node --check lib/records.js && node --check lib/record-editor.js && node --check lib/photos.js && node --check lib/photo-dialogs.js && node --check config.js && node --test"
   }
 }
