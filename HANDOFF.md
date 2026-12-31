@@ -89,7 +89,7 @@ Other `artifacts/*import*.mjs` scripts are one-off migration tools. Do not execu
 - Desktop places the title above the writing box on the left and the date-based photo and quote timeline on the right. Keep the compact mobile layout.
 - Keep breathing room between the writing area and the archive.
 - **HS first and the default author.** An existing nonempty draft restores its own author.
-- Footer credit: **제작: Moon Quixote**.
+- Footer credit: **제작: Moon Quixote · ver 2.0**.
 - 24 writing prompts rotate between visits and after successful saves, never during typing.
 - Search, author filters, local draft recovery, and expandable long entries are already implemented.
 - Preserve original diary wording, even when adjusting layout or grouping.
